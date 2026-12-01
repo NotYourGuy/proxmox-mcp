@@ -51,6 +51,8 @@ DENIED_PVE_SEGMENTS = frozenset({
     "file-restore",  # browse and download files from backups
     "tfa",  # second-factor configuration, cluster-wide or per user
     "vncwebsocket", "mtunnelwebsocket", "vncproxy", "termproxy", "spiceproxy",  # consoles, tunnels
+    "query-url-metadata", "scan",  # make the node itself contact an arbitrary URL or server
+    "extractconfig",  # guest configuration pulled out of a backup
 })
 DENIED_PVE_SEQUENCES = (("cloudinit", "dump"),)  # rendered cloud-init user-data (passwords, keys)
 DENIED_PBS_SEGMENTS = frozenset({

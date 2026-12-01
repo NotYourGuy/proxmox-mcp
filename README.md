@@ -36,8 +36,11 @@ blast radius:
 - **Reads stay outside guests and backups.** `api_get` and `pbs_api_get` refuse `GET` endpoints
   that return data from inside a guest or a backup, secrets, or open a console (guest-agent
   `file-read` and `exec-status`, file-restore, cloud-init dumps, backup downloads, file lists and
-  catalogs, console and migration websockets, TFA settings), whatever the token would allow.
-  This is defence in depth: the token's roles remain the real boundary.
+  catalogs, console and migration websockets, TFA settings, configs extracted from backups) and
+  endpoints that make the node contact another server (`query-url-metadata`, storage `scan`),
+  whatever the token would allow. Node logs (`journal`, `syslog`) stay readable for
+  troubleshooting; they need the separate `Sys.Syslog` privilege, which `PVEAuditor` does not
+  grant. This is defence in depth: the token's roles remain the real boundary.
 - **PBS is read-only.** The PBS client is never created with write access.
 - **Checked before acting.** Each write tool looks up the guest first and checks its live
   status (for example it will not start a running guest, shut down a stopped one, or act on a

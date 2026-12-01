@@ -282,6 +282,9 @@ async def test_generic_get_refuses_guest_and_backup_contents(client, apis):
         "/access/users/root@pam/tfa",
         "/nodes/pve1/qemu/101/cloudinit/dump",
         "/nodes/pve1/qemu/101/mtunnelwebsocket",
+        "/nodes/pve1/query-url-metadata",
+        "/nodes/pve1/scan/nfs",
+        "/nodes/pve1/vzdump/extractconfig",
     ):
         assert "not available through the generic GET tool" in await call_error(client, "api_get", path=path)
     for path in (
