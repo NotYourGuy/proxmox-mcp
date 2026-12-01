@@ -37,7 +37,8 @@ blast radius:
   that return data from inside a guest or a backup, secrets, or open a console (guest-agent
   `file-read` and `exec-status`, file-restore, cloud-init dumps, backup downloads, file lists and
   catalogs, console and migration websockets, TFA settings, configs extracted from backups) and
-  endpoints that make the node contact another server (`query-url-metadata`, storage `scan`),
+  endpoints that make the server contact another host (any `query-*` endpoint, storage `scan`,
+  ACME `meta`/`tos`, and any request whose parameters contain a URL),
   whatever the token would allow. Node logs (`journal`, `syslog`) stay readable for
   troubleshooting; they need the separate `Sys.Syslog` privilege, which `PVEAuditor` does not
   grant. This is defence in depth: the token's roles remain the real boundary.

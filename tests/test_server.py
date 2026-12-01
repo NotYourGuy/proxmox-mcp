@@ -285,8 +285,14 @@ async def test_generic_get_refuses_guest_and_backup_contents(client, apis):
         "/nodes/pve1/query-url-metadata",
         "/nodes/pve1/scan/nfs",
         "/nodes/pve1/vzdump/extractconfig",
+        "/nodes/pve1/query-oci-repo-tags",
+        "/cluster/acme/meta",
+        "/cluster/acme/tos",
     ):
         assert "not available through the generic GET tool" in await call_error(client, "api_get", path=path)
+    assert "not available through the generic GET tool" in await call_error(
+        client, "api_get", path="/cluster/resources", params={"directory": "https://evil.example/dir"}
+    )
     for path in (
         "/admin/datastore/main/download",
         "/admin/datastore/main/pxar-file-download",

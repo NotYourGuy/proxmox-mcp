@@ -127,4 +127,4 @@ def register_pbs_tools(mcp: MCPServer, pbs: ApiClient) -> None:
 
         Give the path without /api2/json and without a query string; pass query values in params.
         """
-        return raw_result(pbs.get(check_generic_get(path, DENIED_PBS_SEGMENTS, DENIED_PBS_SEQUENCES), params))
+        return raw_result(pbs.get(check_generic_get(path, params, DENIED_PBS_SEGMENTS, DENIED_PBS_SEQUENCES), params))

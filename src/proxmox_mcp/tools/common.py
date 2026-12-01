@@ -51,10 +51,13 @@ DENIED_PVE_SEGMENTS = frozenset({
     "file-restore",  # browse and download files from backups
     "tfa",  # second-factor configuration, cluster-wide or per user
     "vncwebsocket", "mtunnelwebsocket", "vncproxy", "termproxy", "spiceproxy",  # consoles, tunnels
-    "query-url-metadata", "scan",  # make the node itself contact an arbitrary URL or server
+    "scan",  # storage scans make the node contact another server (query-* is refused separately)
     "extractconfig",  # guest configuration pulled out of a backup
 })
-DENIED_PVE_SEQUENCES = (("cloudinit", "dump"),)  # rendered cloud-init user-data (passwords, keys)
+DENIED_PVE_SEQUENCES = (
+    ("cloudinit", "dump"),  # rendered cloud-init user-data (passwords, keys)
+    ("acme", "meta"), ("acme", "tos"),  # fetch a caller-supplied ACME directory URL
+)
 DENIED_PBS_SEGMENTS = frozenset({
     "download", "download-decoded", "pxar-file-download", "catalog", "files",  # backup contents
     "tfa", "vncwebsocket", "termproxy",
@@ -62,16 +65,25 @@ DENIED_PBS_SEGMENTS = frozenset({
 DENIED_PBS_SEQUENCES: tuple[tuple[str, ...], ...] = ()
 
 
-def check_generic_get(path: str, segments: frozenset[str], sequences: tuple[tuple[str, ...], ...]) -> str:
-    """Refuse GET paths that expose guest or backup contents, secrets or consoles."""
+def check_generic_get(
+    path: str,
+    params: dict[str, str] | None,
+    segments: frozenset[str],
+    sequences: tuple[tuple[str, ...], ...],
+) -> str:
+    """Refuse GET paths that expose guest or backup contents or secrets, open a console, or make
+    the server contact another host. Any `query-*` endpoint and any parameter value containing a
+    URL is refused too, so endpoints that fetch remote resources are covered without listing each."""
     parts = [part.lower() for part in path.split("/") if part]
-    blocked = any(part in segments for part in parts) or any(
-        tuple(parts[i : i + len(seq)]) == seq for seq in sequences for i in range(len(parts))
+    blocked = (
+        any(part in segments or part.startswith("query-") for part in parts)
+        or any(tuple(parts[i : i + len(seq)]) == seq for seq in sequences for i in range(len(parts)))
+        or any("://" in str(value) for value in (params or {}).values())
     )
     if blocked:
         raise ToolError(
             f"{path!r} is not available through the generic GET tool: it returns data from inside "
-            "guests or backups, secrets, or opens a console"
+            "guests or backups or secrets, opens a console, or makes the server contact another host"
         )
     return path
 

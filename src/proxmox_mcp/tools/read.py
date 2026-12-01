@@ -357,4 +357,4 @@ def register_read_tools(mcp: MCPServer, cluster: Cluster) -> None:
 
         Give the path without /api2/json and without a query string; pass query values in params.
         """
-        return raw_result(pve.get(check_generic_get(path, DENIED_PVE_SEGMENTS, DENIED_PVE_SEQUENCES), params))
+        return raw_result(pve.get(check_generic_get(path, params, DENIED_PVE_SEGMENTS, DENIED_PVE_SEQUENCES), params))
